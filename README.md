@@ -38,10 +38,12 @@
 | 存储 | Room 2.7.1（数据库版本 6，含 `MIGRATION_5_6`） |
 | 图表 | ComposeCharts 0.2.5 |
 | 组网传输 | OkHttp 4.12（局域网客户端）+ NanoHTTPD 2.3.1（局域网服务端）+ 经典蓝牙 |
-| 端侧 AI | ONNX Runtime Android 1.23.1（文本意图 NLU，INT8 ≈ 3.3 MB，16 KB 页对齐）；sherpa-onnx 1.13.5（流式 ASR，Zipformer-zh-14M ≈ 31 MB） |
+| 端侧 AI | ONNX Runtime Android 1.27.0（文本意图 NLU，INT8 ≈ 3.3 MB，16 KB 页对齐）；sherpa-onnx 1.13.5（流式 ASR，Zipformer-zh-14M ≈ 31 MB） |
 | SDK | compileSdk 36、targetSdk 36、minSdk 24 |
 
-> 16 KB 页支持：`arm64-v8a` 原生库（sherpa-onnx 1.13.5、ONNX Runtime 1.23.1）均按 16 KB 对齐，满足 Google Play 自 2025-11-01 起对 targetSdk ≥ 35 应用的 16 KB 页要求。
+> 16 KB 页支持：`arm64-v8a` 原生库（sherpa-onnx 1.13.5、ONNX Runtime 1.27.0）均按 16 KB 对齐，满足 Google Play 自 2025-11-01 起对 targetSdk ≥ 35 应用的 16 KB 页要求。
+>
+> sherpa-onnx 1.13.5 的 AAR 自带 ORT 1.27.1 运行库（符号版本 `VERS_1.27.1`），与 Maven 公开的 ORT 1.27.0（`VERS_1.27.0`）冲突。`scripts/fetch-sherpa-aar.sh` 下载后会自动调用 `scripts/patch-sherpa-aar.py`：移除 AAR 内重复的 `libonnxruntime.so`，并把 sherpa 原生库的版本依赖改为 `VERS_1.27.0`，使 NLU 与 ASR 共用同一份运行库。
 
 ---
 

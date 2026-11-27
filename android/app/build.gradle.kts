@@ -161,8 +161,8 @@ dependencies {
     implementation(libs.okhttp)
     implementation(libs.nanohttpd)
     // On-device Tiny NLU (approved listen-assistant plan M3.5)
-    // 1.23.1+ ships 16 KB-aligned native libs (Google Play 16 KB page-size requirement)
-    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.23.1")
+    // 1.27.0 ships 16 KB-aligned native libs and matches sherpa-onnx 1.13.5's ORT ABI (VERS_1.27.x)
+    implementation("com.microsoft.onnxruntime:onnxruntime-android:1.27.0")
     // Offline streaming ASR (sherpa-onnx Zipformer-zh); models live in assets/asr/
     // Prefer local AAR (scripts/fetch-sherpa-aar.sh) to avoid flaky JitPack transfers.
     val sherpaAar = file("libs/sherpa-onnx-v1.13.5.aar")

@@ -55,3 +55,9 @@ mv -f "$OUT_AAR.partial" "$OUT_AAR"
 rm -rf "$PARTS_DIR"
 echo "Sherpa AAR ready: $OUT_AAR ($SIZE bytes)"
 ls -lh "$OUT_AAR"
+
+# Align the vendored AAR with the public ONNX Runtime Maven artifact:
+# drop its bundled libonnxruntime.so and rewrite VERS_1.27.1 -> VERS_1.27.0.
+PY=python3
+command -v "$PY" >/dev/null 2>&1 || PY=python
+"$PY" "$ROOT/scripts/patch-sherpa-aar.py" "$OUT_AAR"
