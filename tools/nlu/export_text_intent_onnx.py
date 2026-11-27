@@ -69,6 +69,12 @@ def write_tokenizer_assets(tokenizer, assets: Path) -> None:
     id2tok = {i: t for t, i in tokenizer.get_vocab().items()}
     lines = [id2tok[i] for i in range(len(id2tok))]
     (assets / "vocab.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    provenance_path = ARTIFACTS / "listen_intent_meta.json"
+    provenance = (
+        json.loads(provenance_path.read_text(encoding="utf-8"))
+        if provenance_path.exists()
+        else {}
+    )
     meta = {
         "unk_token": str(tokenizer.unk_token),
         "cls_token": str(tokenizer.cls_token),
@@ -77,6 +83,8 @@ def write_tokenizer_assets(tokenizer, assets: Path) -> None:
         "max_length": MAX_LENGTH,
         "intent_labels": INTENT_LABELS,
         "base_model": BASE_MODEL,
+        "trained_at": provenance.get("trained_at"),
+        "corpus_sha256": provenance.get("corpus_sha256"),
         "exported_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
     }
     (assets / "tokenizer_meta.json").write_text(

@@ -27,9 +27,13 @@ SHOULD_ACT_THRESHOLD = 0.45
 
 CASES = [
     ("601欠费三个月", "payment", True),
-    ("602很吵", "event", True),
+    ("602漏水要维修", "event", True),
     ("有宠物", "feature_tag", True),
+    ("切到601处理缴费", "navigate_context", True),
     ("说有钱但其实是开玩笑", None, False),
+    ("提到欠费只是举例", None, False),
+    ("不太确定是不是欠费", None, False),
+    ("别记了都是玩笑话", None, False),
 ]
 
 
@@ -79,6 +83,7 @@ def main() -> None:
 
     meta = json.loads(meta_path.read_text(encoding="utf-8"))
     assert meta["max_length"] == MAX_LENGTH
+    assert meta.get("corpus_sha256"), meta
     print(f"contract ok {datetime.now().strftime('%Y-%m-%d %H:%M:%S')}")
 
 

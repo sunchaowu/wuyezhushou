@@ -13,5 +13,7 @@
     "unclear"
   ],
   "base_model": "uer/chinese_roberta_L-2_H-128",
-  "exported_at": "2026-11-11 17:26:57"
+  "trained_at": "2026-11-27 15:52:53",
+  "corpus_sha256": "5e65344441ddc1c31d4444d95027ddb0d012964ef3e070dae5717a50941f2136",
+  "exported_at": "2026-11-27 15:55:26"
 }

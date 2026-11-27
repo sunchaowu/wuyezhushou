@@ -3,7 +3,9 @@
 
 from __future__ import annotations
 
+import hashlib
 import json
+import random
 import time
 from datetime import datetime
 from pathlib import Path
@@ -32,6 +34,7 @@ MAX_LENGTH = 32
 EPOCHS = 40
 BATCH = 8
 LR = 5e-5
+SEED = 42
 
 
 class JsonlDataset(Dataset):
@@ -85,13 +88,22 @@ def main() -> None:
     assert CORPUS.exists(), CORPUS
     ARTIFACTS.mkdir(parents=True, exist_ok=True)
 
+    random.seed(SEED)
+    torch.manual_seed(SEED)
+
     tokenizer = AutoTokenizer.from_pretrained(BASE_MODEL)
     model = ListenIntentModel(BASE_MODEL)
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
 
     dataset = JsonlDataset(CORPUS, tokenizer)
-    loader = DataLoader(dataset, batch_size=BATCH, shuffle=True)
+    loader = DataLoader(
+        dataset,
+        batch_size=BATCH,
+        shuffle=True,
+        generator=torch.Generator().manual_seed(SEED),
+    )
+    print(f"corpus rows={len(dataset)}")
     optim = torch.optim.AdamW(model.parameters(), lr=LR)
     ce = nn.CrossEntropyLoss()
     bce = nn.BCEWithLogitsLoss()
@@ -121,6 +133,7 @@ def main() -> None:
         "intent_labels": INTENT_LABELS,
         "max_length": MAX_LENGTH,
         "trained_at": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+        "corpus_sha256": hashlib.sha256(CORPUS.read_bytes()).hexdigest(),
     }
     (ARTIFACTS / "listen_intent_meta.json").write_text(
         json.dumps(meta, ensure_ascii=False, indent=2),

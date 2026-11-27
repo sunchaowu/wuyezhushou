@@ -38,12 +38,14 @@
 | 存储 | Room 2.7.1（数据库版本 6，含 `MIGRATION_5_6`） |
 | 图表 | ComposeCharts 0.2.5 |
 | 组网传输 | OkHttp 4.12（局域网客户端）+ NanoHTTPD 2.3.1（局域网服务端）+ 经典蓝牙 |
-| 端侧 AI | ONNX Runtime Android 1.27.0（文本意图 NLU，INT8 ≈ 3.3 MB，16 KB 页对齐）；sherpa-onnx 1.13.5（流式 ASR，Zipformer-zh-14M ≈ 31 MB） |
+| 端侧 AI | ONNX Runtime Android 1.27.0（文本意图 NLU，218 条语料训练，INT8 ≈ 3.3 MB，16 KB 页对齐）；sherpa-onnx 1.13.5（流式 ASR，Zipformer-zh-14M ≈ 31 MB） |
 | SDK | compileSdk 36、targetSdk 36、minSdk 24 |
 
 > 16 KB 页支持：`arm64-v8a` 原生库（sherpa-onnx 1.13.5、ONNX Runtime 1.27.0）均按 16 KB 对齐，满足 Google Play 自 2025-11-01 起对 targetSdk ≥ 35 应用的 16 KB 页要求。
 >
 > sherpa-onnx 1.13.5 的 AAR 自带 ORT 1.27.1 运行库（符号版本 `VERS_1.27.1`），与 Maven 公开的 ORT 1.27.0（`VERS_1.27.0`）冲突。`scripts/fetch-sherpa-aar.sh` 下载后会自动调用 `scripts/patch-sherpa-aar.py`：移除 AAR 内重复的 `libonnxruntime.so`，并把 sherpa 原生库的版本依赖改为 `VERS_1.27.0`，使 NLU 与 ASR 共用同一份运行库。
+>
+> NLU 复现训练：Python 3.8 + torch 2.4.1 + transformers 4.46.3；导出脚本依赖 `onnxscript<0.2`（本机使用 0.1.0，0.2.7 在 Python 3.8 下导入报错）。依次执行 `python tools/nlu/train_listen_intent.py`、`python tools/nlu/export_text_intent_onnx.py`、`python tools/nlu/verify_listen_intent_contract.py`。
 
 ---
 
@@ -64,8 +66,9 @@
 │   │       │   └── di/           # Hilt 模块
 │   │       └── res/raw/          # 隐私政策、服务条款、功能介绍等文案
 │   └── version.properties    # versionCode / Major / Minor / Patch
-├── doc/物业管家助手/          # 需求、解决方案、设计文档、实施计划
+├── doc/物业管家助手/          # 需求、解决方案、设计文档、实施计划、商店发布材料
 ├── docs/superpowers/         # NLU 设计与实施计划（spec / plan）
+├── docs/privacy-policy.html  # 可公开托管的隐私政策静态页
 ├── scripts/                  # 构建、签名、版本、模型拉取脚本
 ├── tools/asr/                # ASR 模型说明
 └── tools/nlu/                # 语料、训练、导出 ONNX、契约自检
@@ -139,7 +142,7 @@ cp android/keystore.properties.example android/keystore.properties
 
 ## 开发进度
 
-> 更新时间：2026-11-12　｜　基线：设计文档 v1.9.0 + 听记实施计划 v1.4.0
+> 更新时间：2026-11-27　｜　基线：设计文档 v1.11.1 + 听记实施计划 v1.6.0
 
 ### 主应用里程碑（设计文档 §10）
 
@@ -167,10 +170,11 @@ cp android/keystore.properties.example android/keystore.properties
 ### 待办
 
 - [x] targetSdk 36（Android 16）升级 + 16 KB 页对齐（2026-11-12，待真机回归）
-- [ ] 真机安装后**飞行模式口述验收**（收费 / 事件 / 特征标签 / 负例 / 跳转 / 提醒深链）
-- [ ] 组网与点对点分享的真机联调（局域网、蓝牙备用、多机型兼容性）
-- [ ] Release 签名构建与商店发布材料（截图、隐私表单）核对
-- [ ] 语料扩充后重新训练 NLU（当前为种子语料）
+- [x] NLU 语料扩充至 218 条并重新训练导出（2026-11-27，契约用例与全量语料准确率 100%）
+- [x] 商店发布材料模板与公开隐私政策静态页（`商店发布材料.md` / `docs/privacy-policy.html`）
+- [ ] **arm64 真机回归**（飞行模式口述、精确闹钟深链、备份、组网、多机型；见实施计划清单）
+- [ ] 隐私政策 URL 实际托管 + Play 权限说明提交（模板已就绪，需外部账号操作）
+- [ ] 正式发布前用 `./scripts/build-android.sh release` 递增版本并核对签名 APK
 
 ---
 
@@ -185,6 +189,8 @@ cp android/keystore.properties.example android/keystore.properties
 | [`docs/superpowers/specs/2026-11-11-listen-intent-text-nlu-design.md`](docs/superpowers/specs/2026-11-11-listen-intent-text-nlu-design.md) | 文本意图 NLU 设计说明 |
 | [`docs/superpowers/plans/2026-11-11-listen-intent-text-nlu.md`](docs/superpowers/plans/2026-11-11-listen-intent-text-nlu.md) | 文本意图 NLU 实施计划 |
 | [`doc/物业管家助手/色彩方法论.md`](doc/物业管家助手/色彩方法论.md) | 主题与色彩规范 |
+| [`doc/物业管家助手/商店发布材料.md`](doc/物业管家助手/商店发布材料.md) | 隐私政策 URL、Play 权限说明、数据安全表单与截图清单 |
+| [`docs/privacy-policy.html`](docs/privacy-policy.html) | 可直接托管的公开隐私政策静态页 |
 
 ---
 
